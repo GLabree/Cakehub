@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CakeHub — Bootstrap Dark</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <style>
+  :root{
+    --orange:#FF9000;
+    --black:#151515;
+    --dark:#0E0E0E;
+    --gray:#8A8A8A;
+    --border:#222;
+  }
+  /* small boxed hamburger placed right next to brand (a few px gap) */
+  .nav-toggle{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:30px;border:1px solid var(--border);background:#0B0B0B;border-radius:6px;color:var(--orange);
+    cursor:pointer;padding:6px;box-sizing:border-box;flex:0 0 auto
+  }
+  .brand-wrap{gap:6px}
+  .nav-toggle .lines{position:relative;width:20px;height:16px;display:inline-block}
+  .nav-toggle .lines span{position:absolute;left:0;right:0;height:2px;background:var(--orange);display:block;border-radius:2px;transition:transform .22s ease,opacity .18s ease,top .22s ease}
+  .nav-toggle .lines span:nth-child(1){top:0}
+  .nav-toggle .lines span:nth-child(2){top:7px}
+  .nav-toggle .lines span:nth-child(3){top:14px}
+  .nav-toggle.open{background:transparent;border-color:var(--orange)}
+  .nav-toggle.open .lines span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .nav-toggle.open .lines span:nth-child(2){opacity:0}
+  .nav-toggle.open .lines span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  /* keep brand close to the toggle (a few px) */
+  .navbar .navbar-brand{margin-left:0}
+
+  /* force hide/show for JS-controlled classes (works across sizes) */
+  .navbar .collapse.forced-hidden{display:none !important}
+  .navbar .collapse.forced-open{display:block !important}
+
+  /* on small screens make the opened collapse overlay under header so it doesn't push brand/toggle */
+  @media (max-width: 991.98px){
+    .navbar .collapse.show, .navbar .collapse.forced-open{position:absolute;left:0;right:0;top:100%;background:var(--dark);z-index:1040;border-top:1px solid var(--border);}
+    .navbar .collapse.forced-hidden{display:none !important}
+  }
+  @media (min-width: 992px){
+    .navbar .collapse{position:static !important}
+  }
+  body{background:var(--black);color:#EDEDED;}
+  .navbar{background:var(--dark);border-bottom:1px solid var(--border);} 
+  /* when using fixed-top ensure it sits above content */
+  .navbar.fixed-top{position:fixed;top:0;left:0;right:0;z-index:1070}
+  /* CSS variable for navbar height — JS will set this on load/resize to avoid content being hidden */
+  :root{--navbar-height:64px}
+  body{padding-top:var(--navbar-height)}
+  .navbar .navbar-brand{color:var(--orange) !important;font-weight:800;letter-spacing:.5px;}
+  .navbar .nav-link{color:#ddd !important;}
+  .navbar .nav-link:hover{color:var(--orange) !important;}
+  .btn-orange{background:var(--orange);color:#111;border:none;}
+  .btn-orange:hover{filter:brightness(.9);}
+  .badge-ghost{background:#1b1b1b;border:1px solid var(--border);color:#CFCFCF;font-weight:500;}
+  .hero{position:relative;min-height:520px;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--border);}
+  /* hide any <img> inside .hero because hero uses a background-image now */
+  .hero img{display:none !important}
+  .hero .overlay{position:absolute;inset:0;background:linear-gradient(90deg, rgba(14,14,14,.85) 0%, rgba(21,21,21,.8) 60%, rgba(14,14,14,.6) 100%);}
+  .hero .content{position:relative;}
+  .section-title{color:var(--orange);font-weight:800;letter-spacing:.3px;}
+  /* HERO specific styles */
+  .hero{position:relative;min-height:420px;border-bottom:1px solid var(--border);display:flex;align-items:center;background-color:#0b0b0b}
+  .hero-title{font-weight:900;line-height:1.02;font-size:clamp(2rem,4.5vw,3.6rem);margin-bottom:.6rem}
+  .hero p.lead{max-width:62ch;color:rgba(237,237,237,.9);opacity:.95}
+  .hero .overlay{position:absolute;inset:0;background:linear-gradient(90deg, rgba(14,14,14,.85) 0%, rgba(21,21,21,.8) 60%, rgba(14,14,14,.6) 100%);z-index:1}
+  /* extra dark veil to match previous darker look */
+  .hero::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,0.28);z-index:1}
+  .hero > .container{position:relative;z-index:2}
+
+  /* Invisible narrow left/right click zones over the hero to navigate carousel
+     Zones are narrow so CTA buttons remain clickable; clicks on buttons are ignored. */
+  .carousel-click-zone {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 18%;
+    background: transparent;
+    cursor: pointer;
+    z-index: 4; /* below CTA buttons which have higher z-index */
+    pointer-events: auto;
+  }
+  .carousel-click-zone.left { left: 0 }
+  .carousel-click-zone.right { right: 0 }
+  @media (max-width: 576px){ .carousel-click-zone{ width:22% } }
+
+  /* ensure hero CTA buttons are above the invisible zones so they're always clickable */
+  .hero .btn{ position: relative; z-index: 6 }
+
+  /* Override older .hero img absolute rule so new hero layout's image doesn't cover buttons */
+  .hero > .container .hero-image img{
+    position:relative !important;
+    inset:auto !important;
+    width:100% !important;
+    height:auto !important;
+    opacity:1 !important;
+    pointer-events:auto !important;
+    filter:none !important;
+    object-fit:cover;
+  }
+
+  /* Buttons: orange neon and ghost outline */
+  .btn-orange{background:var(--orange);color:#111;border:none;transition:transform .18s ease,box-shadow .18s ease,filter .12s,background-color .12s}
+  .hero-btn-primary:hover,.btn-orange:hover{filter:brightness(1.08);transform:translateY(-3px) scale(1.03);box-shadow:0 12px 40px rgba(255,144,0,0.28),0 0 18px rgba(255,144,0,0.12)}
+
+  .btn-ghost{background:transparent;color:#ddd;border:1px solid rgba(255,255,255,0.06);transition:color .14s ease,border-color .14s ease,box-shadow .14s ease,transform .14s ease}
+  .hero-btn-ghost:hover,.btn-ghost:hover{color:var(--orange);border-color:var(--orange);box-shadow:0 8px 30px rgba(255,144,0,0.08);transform:translateY(-2px)}
+
+  /* nav search styles */
+  .nav-search-input{min-width:180px;max-width:340px;border-radius:8px;padding:.45rem .6rem;border:1px solid var(--border);background:#0B0B0B;color:#fff}
+  .nav-search-input:focus{outline:none;border-color:var(--orange);box-shadow:0 8px 30px rgba(255,144,0,0.12)}
+  .nav-search-btn{border-radius:8px;padding:.45rem .6rem}
+  /* minimalist magnifier style */
+  .nav-search-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:38px;padding:0;border-radius:8px;background:#0B0B0B;border:1px solid rgba(255,255,255,0.04)}
+  .nav-search-btn svg{color:#DADADA;opacity:0.95}
+  .nav-search-btn:hover{border-color:rgba(255,144,0,0.18);box-shadow:0 8px 28px rgba(255,144,0,0.06)}
+  .nav-search-item{display:flex;align-items:center}
+  @media (max-width:991.98px){
+    .navbar .collapse .nav-search-input{width:100%;max-width:none;margin-bottom:.5rem}
+    .navbar .collapse .nav-search-btn{width:100%}
+    .navbar .collapse .nav-search-row{flex-direction:column}
+  }
+
+  /* make text white on hover for orange and ghost buttons for better contrast */
+  .btn-orange:hover, .hero-btn-primary:hover { color: #fff !important }
+  .btn-ghost:hover, .hero-btn-ghost:hover { color: #fff !important; border-color: var(--orange) !important }
+
+  /* smooth scroll when jumping to anchors */
+  html { scroll-behavior: smooth }
+
+  /* ensure clicked/focused buttons keep readable text (white) */
+  .btn-orange:active, .btn-orange:focus, .btn-orange:focus-visible, .btn-orange.open {
+    color: #fff !important;
+  }
+  /* for ghost buttons also ensure text is visible when clicked */
+  .btn-ghost:active, .btn-ghost:focus, .btn-ghost:focus-visible, .btn-ghost.open {
+    color: #fff !important;
+    border-color: var(--orange) !important;
+    box-shadow: 0 8px 30px rgba(255,144,0,0.12) !important;
+  }
+
+  /* stronger override for small/inline buttons in cards (fixes black text on click) */
+  .btn-orange:active,
+  .btn-orange:focus,
+  .btn-orange.focus-visible,
+  .btn-orange.open,
+  .card .btn-orange:active,
+  .card .btn-orange:focus {
+    color: #fff !important;
+    background-color: var(--orange) !important;
+    filter: none !important;
+    box-shadow: 0 10px 30px rgba(255,144,0,0.28), 0 0 18px rgba(255,144,0,0.12) !important;
+  }
+
+  .card{background:#0A0A0A;border:1px solid var(--border);}
+  .card{background:#0A0A0A;border:1px solid var(--border);transition:transform .22s cubic-bezier(.2,.9,.2,1),box-shadow .22s ease,border-color .18s;transform-origin:center;overflow:hidden}
+  .card .card-title{color:#fff;font-weight:700;}
+  /* product card hover: subtle lift + orange neon glow + slight image zoom (only on hover-capable devices) */
+  /* product image sizing: enforce uniform visible size with object-fit */
+  .card .card-img-top{transition:transform .45s ease, height .18s ease;will-change:transform;height:300px;width:100%;object-fit:cover;display:block;border-radius:6px 6px 0 0}
+  @media (max-width: 767.98px){
+    .card .card-img-top{height:300px}
+  }
+  @media (hover: hover) and (pointer: fine){
+    .card:hover{transform:translateY(-8px) scale(1.03);border-color:rgba(255,144,0,0.18);box-shadow:0 18px 50px rgba(255,144,0,0.12),0 0 32px rgba(255,144,0,0.08);} 
+    .card:hover .card-img-top{transform:scale(1.06)}
+  }
+  /* apply same raised/neon effect to other "boxy" elements */
+  .stat-box, .how-step, .icon-pill, .badge-ghost, .card .card-footer{
+    transition:transform .22s cubic-bezier(.2,.9,.2,1),box-shadow .22s ease,border-color .18s;transform-origin:center;overflow:hidden}
+  @media (hover: hover) and (pointer: fine){
+    .stat-box:hover, .how-step:hover, .icon-pill:hover, .badge-ghost:hover, .card .card-footer:hover{
+      transform:translateY(-6px) scale(1.025);
+      border-color:rgba(255,144,0,0.12);
+      box-shadow:0 16px 40px rgba(255,144,0,0.10),0 0 28px rgba(255,144,0,0.06);
+    }
+  }
+  .price{color:var(--orange);font-weight:800;}
+  .icon-pill{background:#121212;border:1px solid var(--border);padding:10px;border-radius:12px;}
+  .stat-box{background:#0A0A0A;border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;}
+  /* make the large stat numbers use the orange accent */
+  .stat-box .h3.fw-bold{color:var(--orange);}
+  .how-step{background:#0A0A0A;border:1px solid var(--border);border-radius:12px;padding:22px 18px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px}
+  /* circular orange number with neon glow */
+  .how-step-number{width:68px;height:68px;border-radius:50%;background:var(--orange);color:#111;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 10px 30px rgba(255,144,0,0.24),0 0 20px rgba(255,144,0,0.12);}
+  .how-step .fw-semibold{color:var(--orange);font-weight:700}
+  .how-step .text-secondary{max-width:34ch;margin:0 auto;color:#CFCFCF}
+  /* slightly lift the numbered badge on hover (subtle) */
+  @media (hover: hover) and (pointer: fine){
+    .how-step:hover .how-step-number{transform:translateY(-6px);transition:transform .28s cubic-bezier(.2,.9,.2,1)}
+  }
+  .faq .accordion-button{background:#0E0E0E;color:#fff;border:1px solid var(--border);}
+  .faq .accordion-item{background:#0A0A0A;border:1px solid var(--border);}
+  .faq .accordion-button:not(.collapsed){color:var(--orange);box-shadow:none;}
+  footer{background:#0B0B0B;border-top:1px solid var(--border);color:#BDBDBD;}
+  footer a{color:#BDBDBD;text-decoration:none;}
+  footer a:hover{color:var(--orange);}
+  /* subtle background photos: very dim, desaturated so they don't compete with content */
+  html, body { height: 100%; }
+  body::before{
+    content: '';
+    position: fixed;
+    inset: 0;
+  /* gentle bakery texture — use stable picsum photo so it reliably loads */
+  background-image: url('https://picsum.photos/id/1080/1600/900');
+    background-size: cover;
+    background-position: center;
+    filter: grayscale(30%) brightness(65%) blur(1px);
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: -1;
+  }
+  
+  /* subtle section-level photos for products and footer — very faint */
+  #products, footer{position:relative;overflow:hidden}
+  #products::before, footer::before{
+    content: '';
+    position: absolute;
+    inset: 0;
+  /* subtle products/footer photo (stable picsum image) */
+  background-image: url('https://picsum.photos/id/1025/1600/900');
+    background-size: cover;
+    background-position: center;
+    filter: grayscale(40%) brightness(70%);
+    opacity: 0.04;
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* ensure container content sits above the section background */
+  #products > .container, footer > .container { position: relative; z-index: 1 }
+  /* Welcome gate (appears on first visit) */
+  .welcome-gate{position:fixed;inset:0;background:rgba(3,3,3,0.95);display:flex;align-items:center;justify-content:center;z-index:2000}
+  .welcome-gate .wg-inner{max-width:900px;background:#0B0B0B;border:1px solid var(--border);padding:34px;border-radius:10px;text-align:center;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+  .welcome-gate h1{color:#fff;margin-bottom:8px;font-size:2rem}
+  .welcome-gate p{color:#d7d7d7;margin-bottom:18px}
+  .welcome-gate .wg-actions{display:flex;gap:18px;justify-content:center;margin-top:8px}
+  .welcome-gate .wg-actions .btn{min-width:180px}
+  .welcome-gate .wg-small{font-size:.9rem;color:#bdbdbd}
+  @media (max-width:576px){.welcome-gate .wg-inner{margin:20px;padding:18px;border-radius:8px}.welcome-gate h1{font-size:1.4rem}.welcome-gate .wg-actions{flex-direction:column}.welcome-gate .wg-actions .btn{width:100%}}
+  /* Map section styles */
+  #map .map-card{background:#0B0B0B;border-radius:12px;overflow:hidden;border:1px solid var(--border);box-shadow:0 18px 40px rgba(0,0,0,0.6);}
+  #map .map-card iframe{width:100%;height:100%;border:0;display:block}
+  #map .contact-list{display:flex;flex-direction:column;gap:18px}
+  .contact-item{display:flex;gap:14px;align-items:flex-start}
+  .contact-icon{width:44px;height:44px;border-radius:10px;background:#0A0A0A;border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;color:var(--orange);box-shadow:0 8px 28px rgba(255,144,0,0.06)}
+  .contact-item .label{font-weight:700;color:#fff;margin-bottom:4px}
+  .contact-item .desc{color:#CFCFCF}
+  @media (min-width: 992px){
+    #map .map-card{height:320px}
+  }
+  </style> 
+</head>
+<body>
+
+<!-- Welcome gate (shows once per user via localStorage) -->
+<div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="wgTitle" aria-describedby="wgDesc" style="display:none">
+  <div class="wg-inner">
+    <h1 id="wgTitle">Ласкаво просимо в <span class="text-white px-1" >Cake</span><span class="text-dark px-1 py-1 rounded-1 fw-black" style="background:var(--orange);color:#111;">hub</span></h1>
+    <p id="wgDesc">Ми — майстерня тортів ручної роботи. Тут ви знайдете авторські дизайни, свіжі інгредієнти та індивідуальний підхід до кожного замовлення. Продовжуйте, щоб переглянути каталог і зробити замовлення.</p>
+    <div class="wg-actions">
+      <button id="wgEnter" class="btn btn-orange">Почати перегляд</button>
+      <button id="wgLeave" class="btn btn-ghost">Вийти</button>
+    </div>
+    <div class="wg-small mt-3">Ми використовуємо cookie для покращення роботи сайту. Ви можете змінити налаштування внизу сторінки.</div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container py-2">
+    
+    <div class="brand-wrap d-inline-flex align-items-center">
+      <button id="navToggle" class="nav-toggle" type="button" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="lines" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <a class="navbar-brand" href="#home"><span class="text-white px-1" >Cake</span><span class="text-dark px-1 py-1 rounded-1 fw-black" style="background:var(--orange);color:#111;">hub</span></a>
+    </div>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-2 gap-lg-3">
+        <li class="nav-item nav-search-item d-flex align-items-center">
+          <form id="navSearchForm" class="d-flex nav-search-row my-2 my-lg-0" role="search" aria-label="Пошук">
+            <label for="navSearchInput" class="visually-hidden">Пошук</label>
+            <input id="navSearchInput" name="q" class="form-control nav-search-input me-2 bg-dark text-white border-secondary" type="search" placeholder="Пошук тортів..." aria-label="Пошук">
+            <button class="btn btn-ghost nav-search-btn" type="submit" aria-label="Шукати">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M20.5 20.5L16.5 16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </form>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="#home">Головна</a></li>
+        <li class="nav-item"><a class="nav-link" href="#products">Торти</a></li>
+        <li class="nav-item"><a class="nav-link" href="#how">Як це працює</a></li>
+        <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+        <li class="nav-item"><a class="btn btn-orange ms-lg-2" href="#order">Замовити</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header id="home" class="hero" style="background-image: url('https://images.unsplash.com/photo-1712723246675-4c0e8c2bc717?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center;">
+  <div class="overlay"></div>
+  <div class="container py-5">
+    <div class="row">
+      <div class="col-lg-7">
+        <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000">
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <div class="carousel-caption text-start p-0 m-0" style="position:static">
+                <h1 class="hero-title display-4 fw-bold text-white">Найсмачніші торти на замовлення в Україні</h1>
+                <p class="lead text-secondary mt-3">Створюємо неповторні торти з натуральних інгредієнтів для ваших особливих подій. Більше 200 варіантів смаків та дизайнів. Доставка по всьому місту.</p>
+              </div>
+            </div>
+            <div class="carousel-item">
+              <div class="carousel-caption text-start p-0 m-0" style="position:static">
+                <h1 class="hero-title display-4 fw-bold text-white">Торти ручної роботи для кожного свята</h1>
+                <p class="lead text-secondary mt-3">Індивідуальний дизайн, свіжі інгредієнти та увага до деталей — ми створюємо торт за вашими бажаннями.</p>
+              </div>
+            </div>
+            <div class="carousel-item">
+              <div class="carousel-caption text-start p-0 m-0" style="position:static">
+                <h1 class="hero-title display-4 fw-bold text-white">Доставка та святкове оформлення</h1>
+                <p class="lead text-secondary mt-3">Пакуємо і доставляємо вчасно — ваш торт прибуде свіжим і готовим до святкування.</p>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex mt-4 align-items-center gap-3">
+            <a href="#order" class="btn btn-orange btn-lg hero-btn-primary">Замовити зараз</a>
+            <a href="#products" class="btn btn-ghost btn-lg hero-btn-ghost">Переглянути каталог</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- invisible narrow zones at left/right of header for prev/next; they ignore clicks on buttons -->
+
+  <div class="carousel-click-zone right" aria-hidden="true"></div>
+</header>
+
+<!-- STATS -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-3 g-md-4 text-center">
+      <div class="col-6 col-md-3"><div class="stat-box"><div class="h3 fw-bold">5000+</div><div class="text-secondary">Задоволених клієнтів</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-box"><div class="h3 fw-bold">10+</div><div class="text-secondary">Років досвіду</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-box"><div class="h3 fw-bold">200+</div><div class="text-secondary">Видів тортів</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-box"><div class="h3 fw-bold">24/7</div><div class="text-secondary">Підтримка</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES (icons/pills) -->
+<section class="py-3">
+  <div class="container">
+    <div class="d-flex flex-wrap gap-2">
+      <span class="icon-pill">🎂 Класичні</span>
+      <span class="icon-pill">🍓 Ягідні</span>
+      <span class="icon-pill">🍫 Шоколадні</span>
+      <span class="icon-pill">🥜 З горіхами</span>
+      <span class="icon-pill">👶 Дитячі</span>
+      <span class="icon-pill">💒 Весільні</span>
+      <a class="icon-pill d-inline-flex align-items-center" href="https://www.instagram.com/julia_cake_vin/" target="_blank" rel="noopener noreferrer" aria-label="Instagram — CakeHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="1.6" />
+          <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M18.5 5.5h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="ms-2">Дізнатись більше</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="section-title">Наші торти</h2>
+      <p class="text-secondary">Обрані позиції з колекції CakeHub</p>
+    </div>
+    <div class="row g-4">
+      <!-- cards (8 items) -->
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <img class="card-img-top" src="kinder.png">
+          <div class="card-body">
+            <h5 class="card-title">Торт Кіндер-сюрприз</h5>
+            <p class="card-text text-secondary">Начинка "Шоколад смородина" <br>Вага 1.5 кг</p>
+          </div>
+          <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+            <span class="price">₴850/кг</span>
+            <a href="#order" class="btn btn-orange btn-sm">Замовити</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <img class="card-img-top" src="ostrov.png">
+          <div class="card-body">
+            <h5 class="card-title">Торт Острів</h5>
+            <p class="card-text text-secondary">Шоколадно-полунична начинка <br> Вага 2 кг</p>
+          </div>
+          <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+            <span class="price">₴780/кг</span>
+            <a href="#order" class="btn btn-orange btn-sm">Замовити</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <img class="card-img-top" src="mishka.png">
+          <div class="card-body">
+            <h5 class="card-title">Торт на Хрещення</h5>
+            <p class="card-text text-secondary">Начинка "Орео"<br>Вага 2.5 кг</p>
+          </div>
+          <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+            <span class="price">₴720/кг</span>
+            <a href="#order" class="btn btn-orange btn-sm">Замовити</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <img class="card-img-top" src="korona.png">
+          <div class="card-body">
+            <h5 class="card-title">Торт Королева</h5>
+            <p class="card-text text-secondary">Начинка "Снікерс"<br>Вага 2 кг</p>
+          </div>
+          <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+            <span class="price">₴800/кг</span>
+            <a href="#order" class="btn btn-orange btn-sm">Замовити</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <img class="card-img-top" src="alko.png">
+          <div class="card-body">
+            <h5 class="card-title">Торт Бочка</h5>
+            <p class="card-text text-secondary">Начинка макова <br>Вага 2.5 кг</p>
+          </div>
+          <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+            <span class="price">₴920/кг</span>
+            <a href="#order" class="btn btn-orange btn-sm">Замовити</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <img class="card-img-top" src="olen.png">
+          <div class="card-body">
+            <h5 class="card-title">Торт Рафаелло</h5>
+            <p class="card-text text-secondary">Начинка кокосовий бархат <br>Вага 2.2 кг</p>
+          </div>
+          <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+            <span class="price">₴890/кг</span>
+            <a href="#order" class="btn btn-orange btn-sm">Замовити</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <img class="card-img-top" src="bomb.png">
+          <div class="card-body">
+            <h5 class="card-title">Торт Бомба</h5>
+            <p class="card-text text-secondary">Начинка Снікерс <br>Вага 1.5 кг</p>
+          </div>
+          <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+            <span class="price">₴750/кг</span>
+            <a href="#order" class="btn btn-orange btn-sm">Замовити</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <img class="card-img-top" src="money.png">
+          <div class="card-body">
+            <h5 class="card-title">Торт Фереро</h5>
+            <p class="card-text text-secondary">Начинка горіхи та кориця<br>Вага 2.5 кг</p>
+          </div>
+          <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+            <span class="price">₴820/кг</span>
+            <a href="#order" class="btn btn-orange btn-sm">Замовити</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="py-5">
+  <div class="container">
+    <h2 class="section-title text-center mb-4">Як ми працюємо</h2>
+    <div class="row g-3 g-md-4">
+      <div class="col-md-3">
+        <div class="how-step h-100">
+          <div class="how-step-number">1</div>
+          <div class="fw-semibold mb-1">Оберіть торт</div>
+          <div class="text-secondary">Виберіть торт з нашого меню або замовте індивідуальний дизайн</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="how-step h-100">
+          <div class="how-step-number">2</div>
+          <div class="fw-semibold mb-1">Оформіть замовлення</div>
+          <div class="text-secondary">Вкажіть дату, час доставки та деталі замовлення</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="how-step h-100">
+          <div class="how-step-number">3</div>
+          <div class="fw-semibold mb-1">Ми готуємо</div>
+          <div class="text-secondary">Наші кондитери готують ваш торт зі свіжих інгредієнтів</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="how-step h-100">
+          <div class="how-step-number">4</div>
+          <div class="fw-semibold mb-1">Отримайте торт</div>
+          <div class="text-secondary">Доставимо торт у зручний для вас час або заберіть самостійно</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER FORM -->
+<section id="order" class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="p-4 p-md-5 rounded-3" style="background:#0C0C0C;border:1px solid var(--border)">
+          <h3 class="section-title mb-3">Замовити торт</h3>
+          <form id="orderForm" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="orderName">Ім'я</label>
+              <input id="orderName" name="name" class="form-control bg-dark text-white border-secondary" placeholder="Ваше ім'я" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="orderPhone">Телефон</label>
+              <input id="orderPhone" name="phone" class="form-control bg-dark text-white border-secondary" placeholder="+380 ХХ ХХХ ХХ ХХ" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="orderEmail">Email</label>
+              <input id="orderEmail" name="email" type="email" class="form-control bg-dark text-white border-secondary" placeholder="email@example.com">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="orderDate">Дата</label>
+              <input id="orderDate" name="date" type="date" class="form-control bg-dark text-white border-secondary">
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="orderMessage">Опис замовлення</label>
+              <textarea id="orderMessage" name="message" rows="4" class="form-control bg-dark text-white border-secondary" placeholder="Опишіть бажаний торт..." required></textarea>
+            </div>
+            <div id="orderFeedback" class="mb-3" style="display:none"></div>
+            <button type="submit" class="btn btn-orange w-100">Надіслати</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="py-5 faq">
+  <div class="container">
+    <h2 class="section-title text-center mb-4">Питання та відповіді</h2>
+    <div class="accordion" id="faqAcc">
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#f1">За скільки днів потрібно робити замовлення?</button>
+        </h2>
+        <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc">
+          <div class="accordion-body text-secondary">
+            Рекомендуємо замовляти за 2–3 дні, можливі термінові замовлення за 24 години.
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item mt-2">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">Чи є доставка?</button>
+        </h2>
+        <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+          <div class="accordion-body text-secondary">
+            Так, доставляємо по місту. Вартість залежить від адреси.
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item mt-2">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">Чи можна індивідуальний дизайн?</button>
+        </h2>
+        <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+          <div class="accordion-body text-secondary">
+            Звичайно! Ми створюємо унікальні торти за вашими ідеями.
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item mt-2">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">Які способи оплати?</button>
+        </h2>
+        <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+          <div class="accordion-body text-secondary">
+            Готівка, картка, безготівковий розрахунок, онлайн-оплата.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP (placeholder embed) -->
+<section id="map" class="py-5">
+  <div class="container">
+    <h2 class="section-title text-center mb-4">Відвідайте нас</h2>
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <p class="text-secondary">Наша кондитерська знаходиться в самому серці Вінниці. Завітайте до нас, щоб скуштувати наші торти, обговорити дизайн або просто насолодитися атмосферою творчості та смаку.</p>
+        <div class="contact-list mt-4">
+          <div class="contact-item">
+            <div class="contact-icon">📦</div>
+            <div>
+              <div class="label">Адреса</div>
+            <div class="desc">м. Вінниця, вул. Соборна, 12</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🕒</div>
+            <div>
+              <div class="label">Режим роботи</div>
+              <div class="desc">Пн–Пт: 9:00 - 20:00<br>Сб–Нд: 10:00 - 18:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="map-card">
+          <iframe src="https://maps.google.com/maps?q=Vinnytsia%20Soborna%2012&t=&z=16&ie=UTF8&iwloc=&output=embed" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="pt-5">
+  <div class="container pb-4">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <h4><span class="text-white px-1" >Cake</span><span class="text-dark px-1 py-1 rounded-1 fw-black" style="background:var(--orange);color:#111;">hub</span></h4>
+        <p class="text-secondary">Cучасна кондитерська. Працюємо з 2015 року.</p>
+      </div>
+      <div class="col-md-4">
+        <h6 class="text-white mb-3">Навігація</h6>
+        <ul class="list-unstyled">
+          <li><a href="#home">Головна</a></li>
+          <li><a href="#products">Торти</a></li>
+          <li><a href="#order">Замовити</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4">
+        <h6 class="text-white mb-3">Контакти</h6>
+  <p class="mb-1">+380 432 12 34 56</p>
+        <p class="mb-1">cakehub@gmail.com</p>
+  <p>Вінниця, Україна</p>
+      </div>
+
+</footer>
+
+<script>
+  (function(){
+    var toggle = document.getElementById('navToggle');
+    var nav = document.getElementById('nav');
+    if (!toggle || !nav) return;
+
+    // ensure nav is hidden on first load until user clicks
+    nav.classList.remove('show','forced-open');
+    nav.classList.add('forced-hidden');
+    toggle.classList.remove('open');
+    toggle.setAttribute('aria-expanded','false');
+
+    function resetOnResize(){
+      // do not automatically unhide nav on resize; keep user-controlled state
+      if (window.innerWidth >= 992){
+        // if nav was forced-open, keep it; otherwise respect forced-hidden until user acts
+        nav.classList.remove('show');
+        toggle.classList.remove('open');
+        toggle.setAttribute('aria-expanded','false');
+      }
+    }
+    window.addEventListener('resize', resetOnResize);
+    resetOnResize();
+
+    toggle.addEventListener('click', function(){
+      var isOpen = toggle.classList.contains('open') || nav.classList.contains('forced-open') || nav.classList.contains('show');
+      if (isOpen){
+        toggle.classList.remove('open');
+        nav.classList.remove('show','forced-open');
+        nav.classList.add('forced-hidden');
+        toggle.setAttribute('aria-expanded','false');
+      } else {
+        toggle.classList.add('open');
+        nav.classList.remove('forced-hidden');
+        nav.classList.add('show','forced-open');
+        toggle.setAttribute('aria-expanded','true');
+      }
+    });
+
+    // close nav on small screens when a link is clicked
+    nav.addEventListener('click', function(e){
+      var target = e.target;
+      if (target.tagName === 'A' && window.innerWidth < 992){
+        toggle.classList.remove('open');
+        nav.classList.remove('show','forced-open');
+        nav.classList.add('forced-hidden');
+        toggle.setAttribute('aria-expanded','false');
+      }
+    });
+
+    // handle search form submit inside nav: prevent reload, close menu on small screens and save query
+    var searchForm = document.getElementById('navSearchForm');
+    var searchInput = document.getElementById('navSearchInput');
+    if (searchForm && searchInput){
+      searchForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        var q = (searchInput.value || '').trim();
+        if (!q) return;
+        // close nav on small screens
+        if (window.innerWidth < 992){
+          toggle.classList.remove('open');
+          nav.classList.remove('show','forced-open');
+          nav.classList.add('forced-hidden');
+          toggle.setAttribute('aria-expanded','false');
+        }
+        try { sessionStorage.setItem('cakehub_search_q', q); } catch(err){}
+        // navigate to products where you might show results (UI for results not implemented)
+        window.location.hash = '#products';
+      });
+    }
+  })();
+</script>
+
+<script>
+  (function(){
+    var gate = document.getElementById('welcomeGate');
+    var enter = document.getElementById('wgEnter');
+    var leave = document.getElementById('wgLeave');
+    if (!gate) return;
+
+    function showGate(){ gate.style.display='flex'; document.body.style.overflow='hidden'; enter.focus(); }
+    function hideGate(){ gate.style.display='none'; document.body.style.overflow=''; }
+
+    // Show gate on every page load (do not persist dismissal)
+    window.setTimeout(showGate, 260);
+
+    enter.addEventListener('click', function(){ hideGate(); });
+    leave.addEventListener('click', function(){ hideGate(); window.location.href = 'https://www.google.com'; });
+
+    // close on Escape (no persistence)
+    document.addEventListener('keydown', function(e){ if (e.key==='Escape' && gate.style.display==='flex'){ hideGate(); } });
+  })();
+</script>
+
+<script>
+  (function(){
+    // Order form submit handler: attempts to send via configured providers; falls back to mailto if none.
+    var form = document.getElementById('orderForm');
+    var feedback = document.getElementById('orderFeedback');
+    var TO_EMAIL = 'dinessser@gmail.com'; // target email
+    if (!form) return;
+
+    function showFeedback(msg, ok){
+      feedback.style.display = 'block';
+      feedback.textContent = msg;
+      feedback.style.color = ok ? 'var(--orange)' : '#ff6b6b';
+    }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      feedback.style.display='none';
+
+      var data = {
+        name: form.name.value.trim(),
+        phone: form.phone.value.trim(),
+        email: form.email.value.trim(),
+        date: form.date.value,
+        message: form.message.value.trim()
+      };
+
+      // basic validation
+      if (!data.name || !data.phone || !data.message){
+        showFeedback('Будь ласка, заповніть ім\'я, телефон та опис замовлення.', false);
+        return;
+      }
+
+      // If a Formspree endpoint is configured, POST there
+      if (window.FORMSPREE_ENDPOINT){
+        var fd = new FormData();
+        fd.append('name', data.name);
+        fd.append('phone', data.phone);
+        fd.append('email', data.email);
+        fd.append('date', data.date);
+        fd.append('message', data.message);
+        fetch(window.FORMSPREE_ENDPOINT, {method:'POST', body:fd, headers:{'Accept':'application/json'}})
+          .then(function(res){
+            if (res.ok) { showFeedback('Запит успішно відправлено — перевірте пошту.', true); form.reset(); }
+            else return res.json().then(function(j){ throw j; });
+          }).catch(function(err){ showFeedback('Помилка при відправці. Спробуйте пізніше.', false); console.error(err); });
+        return;
+      }
+
+      // If EmailJS is configured and loaded, use it (user must add EmailJS SDK and config)
+      if (window.EMAILJS && window.emailjs && window.EMAILJS.SERVICE_ID && window.EMAILJS.TEMPLATE_ID){
+        var templateParams = Object.assign({}, data, { to_email: TO_EMAIL });
+        emailjs.send(window.EMAILJS.SERVICE_ID, window.EMAILJS.TEMPLATE_ID, templateParams, window.EMAILJS.USER_ID)
+          .then(function(){ showFeedback('Запит успішно відправлено — перевірте пошту.', true); form.reset(); })
+          .catch(function(err){ showFeedback('Помилка при відправці. Спробуйте пізніше.', false); console.error(err); });
+        return;
+      }
+
+      // Fallback: open user's mail client with mailto: (best-effort)
+      var subject = encodeURIComponent('Замовлення торта — ' + data.name);
+      var body = encodeURIComponent('Ім\'я: ' + data.name + '\nТелефон: ' + data.phone + '\nEmail: ' + data.email + '\nДата: ' + (data.date || '-') + '\n\nОпис:\n' + data.message);
+      var mailto = 'mailto:' + encodeURIComponent(TO_EMAIL) + '?subject=' + subject + '&body=' + body;
+      // open in new tab/window to avoid navigation in some browsers
+      window.location.href = mailto;
+      showFeedback('Відкрито поштовий клієнт. Завершіть відправлення у відкритому вікні.', true);
+    });
+  })();
+</script>
+
+<script>
+(function(){
+  // keep CSS var --navbar-height in sync with the actual fixed navbar height
+  function setNavHeight(){
+    var nav = document.querySelector('.navbar.fixed-top');
+    if (!nav) return;
+    var h = Math.ceil(nav.getBoundingClientRect().height || nav.offsetHeight || 64);
+    document.documentElement.style.setProperty('--navbar-height', h + 'px');
+  }
+  window.addEventListener('load', setNavHeight);
+  window.addEventListener('resize', setNavHeight);
+  // also update after menu toggle (small delay to allow collapse animation)
+  var toggle = document.getElementById('navToggle');
+  if (toggle) toggle.addEventListener('click', function(){ setTimeout(setNavHeight, 260); });
+  // initial call
+  setNavHeight();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // wire invisible left/right hero zones to carousel navigation, but ignore clicks on CTA buttons
+  (function(){
+    var carouselEl = document.getElementById('heroCarousel');
+    if (!carouselEl || typeof bootstrap === 'undefined') return;
+    var carousel = bootstrap.Carousel.getOrCreateInstance(carouselEl);
+    var leftZone = document.querySelector('.carousel-click-zone.left');
+    var rightZone = document.querySelector('.carousel-click-zone.right');
+
+    function zoneHandler(e, dir){
+      // ignore if user clicked an interactive element directly
+      if (e.target.closest('a') || e.target.closest('button')) return;
+
+      // also ignore if the click point overlaps any hero CTA/button bounding box
+      var clickX = (e.clientX !== undefined) ? e.clientX : (e.touches && e.touches[0] && e.touches[0].clientX);
+      var clickY = (e.clientY !== undefined) ? e.clientY : (e.touches && e.touches[0] && e.touches[0].clientY);
+      if (clickX != null && clickY != null){
+        var ctas = document.querySelectorAll('.hero .btn, .hero a.btn, .hero .hero-btn-primary, .hero .hero-btn-ghost');
+        for (var i=0;i<ctas.length;i++){
+          var r = ctas[i].getBoundingClientRect();
+          if (clickX >= r.left && clickX <= r.right && clickY >= r.top && clickY <= r.bottom){
+            return; // click was on/inside a CTA — do not navigate
+          }
+        }
+      }
+
+      if (dir === 'prev') carousel.prev();
+      else carousel.next();
+    }
+
+    if (leftZone) leftZone.addEventListener('click', function(e){ zoneHandler(e,'prev'); });
+    if (rightZone) rightZone.addEventListener('click', function(e){ zoneHandler(e,'next'); });
+
+    // support keyboard arrows
+    document.addEventListener('keydown', function(e){
+      if (!carouselEl) return;
+      if (e.key === 'ArrowLeft') carousel.prev();
+      if (e.key === 'ArrowRight') carousel.next();
+    });
+  })();
+</script>
+</body>
+</html>
